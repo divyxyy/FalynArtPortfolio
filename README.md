@@ -1,3 +1,3 @@
 # Falyn Art Portfolio
 
-Design mockups live in `mockups/` — open `mockups/index.html`.
+Open `index.html`. Artwork lives in `images/` (named `<post>-<slide>.jpg`, from @falynsart).
