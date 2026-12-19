@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Self-portrait generator (p5.brush)</title>
+<style>body{margin:0;background:#ddd;display:grid;place-items:center;min-height:100vh}#s{font:13px system-ui;position:fixed;top:8px;left:8px}</style>
+<script src="vendor/p5.min.js"></script>
+<script src="vendor/p5.brush.js"></script>
+</head><body><div id="s">drawing…</div>
+<script>
+// Mock self-portrait of Falyn in graduation robes, drawn with p5.brush.
+// Open via tools/serve.py; when done it POSTs the canvas to /save → images/self-portrait.jpg
+const W = 800, H = 1000;
+const P = {
+  grass:'#6f9a4a', grassD:'#3f6a2e', skin:'#f2c4a8', skinD:'#d99478', blush:'#e8857a',
+  hair:'#e6b877', hairD:'#b9844a', gown:'#1d1c22', stole:'#2c4f9e', dress:'#efe2b8',
+  ink:'#2a2320', lip:'#c75b5b', cap:'#18171c'
+};
+function poly(pts, c = 0.4) { brush.beginShape(c); pts.forEach(p => brush.vertex(p[0], p[1])); brush.endShape(true); }
+function blob(pts, col, op, bleed = 0.15, c = 0.4) {
+  brush.noStroke(); brush.noHatch();
+  if (op >= 200) { brush.noFill(); brush.wash(col, 140); poly(pts, c); brush.noWash(); }
+  brush.fill(col, op); brush.fillBleed(bleed, 'out'); brush.fillTexture(0.5, 0.4); poly(pts, c); brush.noFill();
+}
+function outline(pts, col, w, name = 'HB', closed = true, c = 0.5) {
+  brush.noFill(); brush.set(name, col, w); brush.beginShape(c); pts.forEach(p => brush.vertex(p[0], p[1])); brush.endShape(closed);
+}
+
+function setup() {
+  createCanvas(W, H, WEBGL);
+  pixelDensity(2);
+  randomSeed(11); noiseSeed(11);
+  brush.scaleBrushes(3.5);
+  background('#f4efe3');
+  translate(-W / 2, -H / 2);
+
+  // Grass ground: layered washes + flowing marks
+  blob([[0,0],[W,0],[W,H],[0,H]], P.grass, 130, 0.1, 0);
+  blob([[0,620],[W,560],[W,H],[0,H]], P.grassD, 70, 0.2, 0.2);
+  brush.field('curved');
+  for (let i = 0; i < 160; i++) {
+    const x = random(W), y = random(H);
+    brush.set(random(['cpencil','2B']), random([P.grassD,'#8bb35c','#557f39']), random(0.6, 1.2));
+    brush.line(x, y, x + random(-6, 6), y - random(18, 40));
+  }
+  brush.noField();
+
+  // Gown (body)
+  blob([[150,1000],[180,640],[250,540],[330,500],[470,500],[560,540],[640,650],[680,1000]], P.gown, 230, 0.08);
+  // Cream dress + neckline
+  blob([[310,1000],[320,640],[350,590],[400,610],[450,590],[490,640],[500,1000]], P.dress, 220, 0.12);
+  // Neck + chest
+  blob([[365,430],[440,430],[452,540],[430,600],[400,615],[372,600],[350,540]], P.skin, 210, 0.1);
+  // Blue stole, both sides
+  blob([[300,510],[352,520],[370,1000],[300,1000]], P.stole, 220, 0.06, 0.2);
+  blob([[452,520],[505,510],[520,1000],[440,1000]], P.stole, 220, 0.06, 0.2);
+  brush.set('pen', '#d8dcef', 0.6); brush.circle(332, 840, 26); brush.circle(332, 840, 18);
+
+  // Hair back mass
+  blob([[275,300],[290,180],[350,120],[450,118],[520,175],[535,300],[528,460],[480,500],[420,470],[380,470],[320,500],[278,460]], P.hair, 220, 0.15);
+
+  // Face
+  blob([[318,250],[480,250],[492,340],[470,410],[430,450],[400,458],[370,450],[332,410],[310,340]], P.skin, 235, 0.08, 0.6);
+  blob([[322,320],[478,320],[470,400],[400,455],[332,400]], P.skinD, 40, 0.2, 0.6);
+  // Cheeks
+  brush.noStroke(); brush.fill(P.blush, 70); brush.fillBleed(0.3); brush.circle(345, 370, 24); brush.circle(458, 370, 24); brush.noFill();
+
+  // Bangs
+  blob([[300,270],[318,170],[400,140],[488,170],[505,270],[470,262],[440,245],[400,258],[360,248],[330,262]], P.hair, 245, 0.08, 0.5);
+  brush.field('hand');
+  for (let i = 0; i < 40; i++) {
+    const x = random(305, 500);
+    brush.set('cpencil', random([P.hairD, '#f3d29a']), random(0.5, 1));
+    brush.line(x, random(150, 180), x + random(-10, 10), random(240, 270));
+  }
+  for (let i = 0; i < 26; i++) {
+    const side = i % 2 ? 1 : -1, x = side < 0 ? random(280, 315) : random(490, 528);
+    brush.set('cpencil', P.hairD, 0.8);
+    brush.line(x, random(260, 300), x + side * random(0, 10), random(420, 490));
+  }
+  brush.noField();
+
+  // Eyes (smiling, slightly closed), brows, nose, smile
+  brush.set('2B', P.ink, 1.1);
+  brush.spline([[348,318],[366,310],[384,318]], 0.6);
+  brush.spline([[418,318],[436,310],[454,318]], 0.6);
+  brush.set('HB', P.hairD, 1);
+  brush.spline([[343,290],[365,282],[388,288]], 0.5);
+  brush.spline([[414,288],[437,282],[459,290]], 0.5);
+  brush.set('HB', P.skinD, 1);
+  brush.spline([[402,330],[396,365],[408,372]], 0.5);
+  blob([[362,395],[440,395],[428,418],[400,425],[374,418]], P.lip, 200, 0.05, 0.6);
+  blob([[372,398],[430,398],[424,408],[378,408]], '#fff8f0', 230, 0.02, 0.5);
+  brush.set('2B', P.ink, 0.9); brush.spline([[360,393],[400,402],[442,393]], 0.5);
+
+  // Hoop earrings
+  brush.set('pen', '#e9e4d6', 1.3); brush.circle(306, 375, 22); brush.circle(500, 375, 22);
+  // Necklace
+  brush.set('pen', '#c9b48a', 0.6); brush.spline([[372,470],[400,535],[432,470]], 0.7);
+
+  // Hand holding the mortarboard
+  blob([[515,600],[560,560],[590,580],[580,650],[540,690],[510,660]], P.skin, 230, 0.08, 0.6);
+  blob([[520,430],[700,370],[770,520],[590,600]], P.cap, 245, 0.03, 0);
+  outline([[520,430],[700,370],[770,520],[590,600]], '#3a3942', 0.8, 'HB', true, 0);
+  brush.set('marker', '#111', 0.7); brush.line(645, 485, 640, 700);
+  brush.set('pen', '#d9d9d9', 0.8); brush.circle(560, 600, 7); brush.circle(572, 618, 6);
+
+  // Loose gown folds
+  brush.set('charcoal', '#3a3946', 1);
+  brush.spline([[220,720],[240,860],[210,1000]], 0.5);
+  brush.spline([[600,700],[630,840],[650,1000]], 0.5);
+
+  // Signature
+  brush.set('pen', P.ink, 0.8);
+  brush.spline([[640,950],[655,935],[668,955],[680,938],[700,950],[720,940]], 0.5);
+
+  noLoop();
+  setTimeout(savePortrait, 800);
+}
+async function savePortrait() {
+  const url = document.querySelector('canvas').toDataURL('image/jpeg', 0.9);
+  const s = document.getElementById('s');
+  try {
+    const res = await fetch('/save', { method: 'POST', body: url });
+    s.textContent = res.ok ? 'saved → images/self-portrait.jpg' : 'save failed';
+  } catch (e) { s.textContent = 'done (no save server)'; }
+}
+</script></body></html>

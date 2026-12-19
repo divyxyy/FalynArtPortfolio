@@ -75,6 +75,7 @@
   /* Sized so both portraits and their labels fit on the first screen (4:5 images assumed) */
   .duo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,3vw,40px);width:min(100%,clamp(520px,calc(1.6 * (100vh - 450px) + 40px),980px));margin-inline:auto}
   .duo figure{margin:0}
+  .duo img{aspect-ratio:4/5;object-fit:cover;object-position:50% 20%}
   .duo figure:nth-child(2) .ph{--a:#c7cfd3;--b:#aebbc1}
   .work{margin:0}
   .open{display:block;width:100%;cursor:zoom-in}
@@ -161,11 +162,11 @@
     <div class="duo">
       <figure class="work">
         <button class="open" type="button" aria-label="View larger"><img src="images/self-portrait.jpg" width="800" height="1000" alt="Self-portrait" fetchpriority="high" onerror="window.__ph&&__ph(this)"></button>
-        <figcaption><i>Self-Portrait</i>, 2026<br><span>Medium, 24 × 30 in</span></figcaption>
+        <figcaption><i>Self-Portrait (Graduation)</i>, 2026<br><span>Mock-up · digital watercolor, p5.brush</span></figcaption>
       </figure>
       <figure>
-        <img src="images/photo-of-me.jpg" width="800" height="1000" alt="Photograph of the artist" fetchpriority="high" onerror="window.__ph&&__ph(this)">
-        <figcaption><i>The artist</i><br><span>Photo by [Name]</span></figcaption>
+        <img src="images/photo-of-me.jpg" width="1084" height="1552" alt="Photograph of the artist" fetchpriority="high" onerror="window.__ph&&__ph(this)">
+        <figcaption><i>Falyn</i><br><span>Graduation day</span></figcaption>
       </figure>
     </div>
   </section>
